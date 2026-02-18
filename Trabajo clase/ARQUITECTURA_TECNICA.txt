@@ -1,0 +1,544 @@
+// ╔═════════════════════════════════════════════════════════════════════════════╗
+// ║     EXPLICACIÓN TÉCNICA - SISTEMA DE INVENTARIO CON ROLES Y MOVIMIENTOS     ║
+// ╚═════════════════════════════════════════════════════════════════════════════╝
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * ARQUITECTURA GENERAL
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 
+ * El sistema está dividido en capas:
+ * 
+ * 1. PRESENTACIÓN (HTML/Tailwind)
+ *    └─ Interface de usuario con tabs por rol
+ * 
+ * 2. LÓGICA DE NEGOCIO (Clases JavaScript)
+ *    ├─ Producto
+ *    ├─ Movimiento
+ *    ├─ Categoría
+ *    └─ GestorInventario
+ * 
+ * 3. PERSISTENCIA (localStorage)
+ *    ├─ inventario (productos)
+ *    ├─ movimientos (historial)
+ *    ├─ categorias (categorías)
+ *    └─ usuarioActual (sesión)
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FLUJO DE LA APLICACIÓN
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+LOGIN (login.html)
+    ↓
+    ├─→ [USUARIO NO VÁLIDO]
+    │   └─→ Mostrar error
+    │
+    └─→ [USUARIO VÁLIDO]
+        ├─→ Guardar en localStorage.usuarioActual
+        └─→ Redirigir a inventario.html
+            ↓
+            Verificar rol (esAdmin())
+            ├─→ [ADMIN]
+            │   ├─ Mostrar formulario de productos
+            │   ├─ Tab "Categorías"
+            │   └─ Tab "Estadísticas"
+            │
+            └─→ [EMPLEADO]
+                ├─ Mostrar formulario de movimientos
+                └─ Tab "Inventario" (consulta)
+
+            Tab "Movimientos"
+            └─→ Historial filtrable
+
+            Funciones principales:
+            
+            AGREGAR PRODUCTO:
+                Validated → crear Producto → guardar en gestor
+                → registrar movimiento "entrada" (stock inicial)
+                → renderizar lista
+            
+            REGISTRAR MOVIMIENTO:
+                Validar stock → crear Movimiento → actualizar cantidad producto
+                → renderizar lista
+                → cargar movimientos
+            
+            EDITAR/ELIMINAR:
+                Solo disponible para ADMIN
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CLASES PRINCIPALES
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * class Producto
+ * ──────────────
+ * Representa un artículo en el inventario
+ * 
+ * Propiedades:
+ *   - id: Identificador único (timestamp)
+ *   - nombre: nombre del producto
+ *   - descripcion: detalles
+ *   - cantidad: unidades en stock
+ *   - precio: precio unitario
+ *   - categoria: clasificación
+ *   - fechaCreacion: cuándo se creó
+ * 
+ * Ejemplo:
+ *   {
+ *     id: 1739900400000,
+ *     nombre: "iPhone 15",
+ *     descripcion: "Apple iPhone última generación",
+ *     cantidad: 10,
+ *     precio: 999.99,
+ *     categoria: "Electrónica",
+ *     fechaCreacion: "19/2/2025"
+ *   }
+ */
+
+/**
+ * class Movimiento
+ * ────────────────
+ * Registra cada operación de entrada/salida
+ * 
+ * Propiedades:
+ *   - id: Identificador único
+ *   - productoId: ID del producto afectado
+ *   - tipo: "entrada" | "salida" | "perdida"
+ *   - cantidad: cuántas unidades se movieron
+ *   - motivo: por qué se hizo
+ *   - fecha: cuándo ocurrió (automático)
+ *   - usuarioId: ID de quién lo registró
+ *   - usuario: nombre de quién lo registró
+ * 
+ * Ejemplo:
+ *   {
+ *     id: 1739900500000,
+ *     productoId: 1739900400000,
+ *     tipo: "salida",
+ *     cantidad: 2,
+ *     motivo: "Venta cliente García",
+ *     fecha: "19/2/2025 14:30:45",
+ *     usuarioId: 2,
+ *     usuario: "empleado"
+ *   }
+ */
+
+/**
+ * class Categoria
+ * ───────────────
+ * Agrupa productos
+ * 
+ * Propiedades:
+ *   - id: Identificador único
+ *   - nombre: nombre de la categoría
+ *   - descripcion: qué incluye
+ *   - fechaCreacion: cuándo se creó
+ * 
+ * Ejemplo:
+ *   {
+ *     id: 1739900300000,
+ *     nombre: "Electrónica",
+ *     descripcion: "Productos electrónicos",
+ *     fechaCreacion: "19/2/2025"
+ *   }
+ */
+
+/**
+ * class GestorInventario
+ * ──────────────────────
+ * Gestiona toda la lógica del inventario
+ * 
+ * MÉTODOS DE PRODUCTOS:
+ *   agregarProducto(nombre, desc, cant, precio, cat)
+ *   obtenerProductos()
+ *   obtenerProductoPorId(id)
+ *   actualizarProducto(id, ...)
+ *   eliminarProducto(id)
+ * 
+ * MÉTODOS DE MOVIMIENTOS:
+ *   registrarMovimiento(productoId, tipo, cant, motivo)
+ *   obtenerMovimientos()
+ *   obtenerMovimientosPorProducto(id)
+ * 
+ * MÉTODOS DE CATEGORÍAS:
+ *   agregarCategoria(nombre, desc)
+ *   obtenerCategorias()
+ *   eliminarCategoria(id)
+ * 
+ * MÉTODOS DE ALMACENAMIENTO:
+ *   guardarEnStorage(clave, datos)
+ *   cargarDelStorage(clave)
+ *   limpiarTodo()
+ * 
+ * MÉTODOS DE ESTADÍSTICAS:
+ *   calcularEstadisticas()
+ *   obtenerProductosBajoStock()
+ *   obtenerProductosMasMovidos()
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CONTROL DE ROLES
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+Función: esAdmin()
+─────────────────
+Verifica si el usuario actual es administrador
+
+Boolean esAdministrador = obtenerUsuarioActual().rol === 'administrador'
+
+Uso en la app:
+  if (esAdmin()) {
+    // Mostrar opciones de admin
+    seccionFormulario.classList.remove('hidden');
+    tabEstadisticas.classList.remove('hidden');
+    tabCategorias.classList.remove('hidden');
+  } else {
+    // Mostrar opciones de empleado
+    seccionMovimientos.classList.remove('hidden');
+  }
+
+Restricciones por rol:
+  ADMIN:
+    - Ver todas las pestañas
+    - Editar y eliminar productos
+    - Crear y eliminar categorías
+    - Ver estadísticas avanzadas
+    - Exportar datos
+
+  EMPLEADO:
+    - Solo ver inventario
+    - Registrar movimientos
+    - Ver historial
+    - No puede: editar/eliminar productos, ver estadísticas
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CICLO DE VIDA DE UN MOVIMIENTO
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+PASO 1: Usuario selecciona producto y tipo
+  const productoId = document.getElementById('productoSelection').value
+  const tipo = document.getElementById('tipoMovimiento').value
+  const cantidad = document.getElementById('cantidadMovimiento').value
+
+PASO 2: Validaciones
+  const producto = gestor.obtenerProductoPorId(productoId)
+  if ((tipo === 'salida' || tipo === 'perdida') && producto.cantidad < cantidad) {
+    error("Stock insuficiente")
+  }
+
+PASO 3: Crear Movimiento
+  const movimiento = new Movimiento(
+    id = Date.now(),
+    productoId,
+    tipo,
+    cantidad,
+    motivo
+  )
+
+PASO 4: Actualizar Stock del Producto
+  if (tipo === 'entrada') {
+    producto.cantidad += cantidad
+  } else if (tipo === 'salida' || tipo === 'perdida') {
+    producto.cantidad -= cantidad
+  }
+
+PASO 5: Guardar en localStorage
+  localStorage.setItem('movimientos', JSON.stringify(movimientos))
+  localStorage.setItem('inventario', JSON.stringify(productos))
+
+PASO 6: Actualizar UI
+  - Renderizar productos actualizado
+  - Cargar historial de movimientos
+  - Actualizar estadísticas
+  - Mostrar notificación de éxito
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LOCALSTORAGE Y PERSISTENCIA
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+Claves principales en localStorage:
+
+1. "inventario"
+   └─ Array de Productos
+   └─ Se actualiza: al crear/editar/eliminar producto o registrar movimiento
+   
+2. "movimientos"
+   └─ Array de Movimientos
+   └─ Se apenda cada vez que: se registra entrada/salida/pérdida o se crea producto
+   
+3. "categorias"
+   └─ Array de Categorías
+   └─ Se actualiza: al crear/eliminar categoría
+   
+4. "usuarioActual"
+   └─ Objeto usuario actual logged in
+   └─ Se guarda: al login
+   └─ Se limpia: al logout (cerrar sesión)
+   
+5. "usuarios" (solo en login.html)
+   └─ Array de usuarios registrados
+   └─ Se carga: al inicializar login.html
+
+Ejemplo de query:
+  const inventario = JSON.parse(localStorage.getItem('inventario'))
+  inventario.forEach(producto => console.log(producto.nombre))
+
+Límites:
+  - ~5-10MB por dominio
+  - Sincrónico (bloquea la UI si hay mucho dato)
+  - No encriptado
+  - Público en la máquina local
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FUNCIONES CLAVE DE RENDERIZACIÓN
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+function renderizarProductos()
+─────────────────────────────
+Dibuja la lista de productos en el DOM
+
+Pasos:
+  1. Obtener array de productos del gestor
+  2. Aplicar filtros (búsqueda + categoría)
+  3. Mapear cada producto a un elemento HTML
+  4. Agregar botones según rol (Admin: editar/eliminar, Empleado: ver/salida rápida)
+  5. Insertar HTML en contenedor
+
+Eventos agregados:
+  - onclick="editarProducto(id)" para admins
+  - onclick="eliminarProducto(id)" para admins
+  - onclick="verDetalleProducto(id)" para empleados
+  - onclick="registrarSalidaRapida(id)" para empleados
+
+function cargarMovimientos()
+────────────────────────────
+Dibuja el historial de movimientos
+
+Pasos:
+  1. Obtener movimientos del gestor
+  2. Aplicar filtros (producto + tipo)
+  3. Invertir array para mostrar más recientes primero
+  4. Mapear a HTML con iconos por tipo
+  5. Mostrar: producto, cantidad, motivo, usuario, fecha
+
+function actualizarEstadisticas()
+─────────────────────────────────
+Actualiza los números de estadísticas
+
+Para TODOS:
+  - totalUnidades (suma de cantidades)
+  - valorTotal (suma de cantidad * precio)
+
+Para ADMIN adicional:
+  - statTotalProductos
+  - statBajoStock (cantidad < 5)
+  - statTotalMovimientos
+  - obtenerProductosBajoStock() → mostrar en lista
+  - obtenerProductosMasMovidos() → mostrar top 5
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EVENTOS PRINCIPALES
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+1. Formulario de Producto (Admin only)
+   - Evento: submit
+   - Acciones: Crear o actualizar producto
+   - Resultado: Renderizar, actualizar estadísticas
+
+2. Formulario de Movimiento (Empleado)
+   - Evento: submit
+   - Acciones: Validar stock, crear movimiento
+   - Resultado: Actualizar productos, renderizar movimientos
+
+3. Formulario de Categoría (Admin only)
+   - Evento: submit
+   - Acciones: Crear categoría
+   - Resultado: Actualizar selectores
+
+4. Búsqueda y Filtros
+   - Evento: input / change
+   - Acciones: Filtrar productos/movimientos
+   - Resultado: Renderizar productos/movimientos filtrados
+
+5. Cambio de Tab
+   - Evento: click en tabBtn
+   - Acciones: Ocultar tab anterior, mostrar nuevo tab
+   - Resultado: Renderizar contenido del nuevo tab
+
+6. Cerrar Sesión
+   - Evento: click
+   - Acciones: Limpiar localStorage.usuarioActual
+   - Resultado: Redirigir a login.html
+
+7. Salida Rápida (Empleado)
+   - Evento: click
+   - Acciones: Prompt cantidad → registrar movimiento
+   - Resultado: Stock actualizado al instante
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// VALIDACIONES IMPLEMENTADAS
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+1. Stock insuficiente
+   if ((tipo === 'salida' || tipo === 'perdida') && producto.cantidad < cantidad) {
+     mostrarNotificacion('❌ Stock insuficiente', 'error')
+     return false
+   }
+
+2. Campos requeridos
+   HTML: required attribute en inputs
+   JS: Validación HTML5 + custom si es necesario
+
+3. Números válidos
+   HTML: type="number" min="0" step="0.01"
+
+4. Restricción de rol en UI
+   - Las opciones se muestran/ocultan según esAdmin()
+   - Botones de Admin aparecen solo si es admin
+   - Botones de Empleado aparecen solo si es empleado
+
+5. Confirmación de operaciones peligrosas
+   - Eliminar producto
+   - Eliminar categoría
+   - Limpiar base de datos
+
+6. Autenticación
+   usuario válido en usuarios array
+   return true → localStorage.usuarioActual
+   return false → error message
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CASOS DE USO Y FLUJOS
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+CASO 1: Administrador crea un productoUCASO 1: Administrador crea producto
+  1. Admin va a tab "Inventario"
+  2. Completa formulario: iPhone, $999, Electrónica, 20 unidades
+  3. Hace submit "Agregar Producto"
+  4. Sistema:
+     - Crea Producto objeto
+     - Registra Movimiento "entrada" de 20 unidades (stock inicial)
+     - Guarda en localStorage
+     - Renderiza producto en lista
+     - Actualiza estadísticas
+  5. Queda registrado en historial de movimientos
+
+CASO 2: Empleado registra venta
+  1. Empleado va a "Inventario" → "Registrar Movimiento"
+  2. Selecciona "iPhone"
+  3. Tipo: "Salida (Venta)"
+  4. Cantidad: 2
+  5. Motivo: "Cliente García"
+  6. Hace submit
+  7. Sistema:
+     - Valida que haya 20 iPhones en stock ✓
+     - Crea Movimiento objeto con tipo "salida"
+     - Actualiza producto: cantidad 20 → 18
+     - Guarda en localStorage
+     - Renderiza lista (ahora muestra 18)
+     - Renderiza movimiento en historial
+  8. Queda auditado quién hizo qué, cuándo y por qué
+
+CASO 3: Admin ve estadísticas
+  1. Admin va a tab "Estadísticas"
+  2. Ve:
+     - Total productos: 1 (iPhone)
+     - Valor total: $18,000 (18 * $999)
+     - Stock bajo: 0 (18 >= 5)
+     - Movimientos: 2 (entrada inicial + salida)
+  3. Ve productos con bajo stock: ninguno
+  4. Ve productos más movidos: iPhone (2 movimientos)
+
+CASO 4: Empleado hace salida rápida
+  1. Ve iPhone en lista
+  2. Haz click en "📤 Salida Rápida"
+  3. Prompt pide cantidad: "3"
+  4. Sistema registra inmediatamente
+  5. Stock 18 → 15
+  6. Se ve en historial
+
+CASO 5: Admin exporta movimientos
+  1. Va a tab "Movimientos"
+  2. Hace click en "📥 Exportar CSV"
+  3. Se descarga archivo: movimientos-2025-02-19.csv
+  4. CSV contiene:
+     Fecha,Usuario,Producto,Tipo,Cantidad,Motivo
+     19/2/2025 12:00,admin,iPhone,entrada,20,Stock inicial
+     19/2/2025 14:30,empleado,iPhone,salida,2,Cliente García
+     19/2/2025 15:45,empleado,iPhone,salida,3,Salida rápida
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MEJORAS POSIBLES
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+1. Múltiples usuarios/empleados
+   - Sistema de registro
+   - Panel de admin para el crear/eliminar usuarios
+   - Permisos granulares
+
+2. Backend y Base de Datos
+   - Migrar localStorage a servidor
+   - Autenticación real con JWT
+   - Sincronización en tiempo real
+
+3. Reportes avanzados
+   - Filtrar por fecha
+   - Gráficos de vendidos por período
+   - Rentabilidad por producto
+   - Comparación mes a mes
+
+4. Notificaciones
+   - Alerts cuando stock < umbral
+   - Email cuando se agota
+   - Recordatorios de pedidos
+
+5. Importación/Exportación
+   - Importar CSV de productos
+   - Importar historial de movimientos
+   - Múltiples formatos (CSV, Excel, JSON)
+
+6. Código de barras
+   - Escanear código para seleccionar producto
+   - Lectura automática de cantidad
+
+7. Integración con POS
+   - Sincronizar con sistema de ventas
+   - Actualización automática de movimientos
+*/
+
+// ═════════════════════════════════════════════════════════════════════════════
+
+/**
+ * CONCLUSIÓN
+ * 
+ * Este sistema implementa un CRUD completo con:
+ * ✅ Autenticación y control de roles
+ * ✅ Productos con gestión de categorías
+ * ✅ Historial completo de movimientos
+ * ✅ Estadísticas en tiempo real
+ * ✅ Persistencia en localStorage
+ * ✅ Interfaz responsiva con Tailwind
+ * ✅ Validaciones y confirmaciones
+ * ✅ Exportación de datos
+ * 
+ * Todo sin backend, solo JavaScript vanilla.
+ * Perfecto para pequeños inventarios y propósitos educativos.
+ */

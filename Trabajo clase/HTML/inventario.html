@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-blue-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">📦 Sistema de Inventario</h1>
+                <p id="rolUsuario" class="text-sm text-blue-100"></p>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="nombreUsuario" class="text-sm font-medium"></span>
+                <button onclick="cerrarSesion()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded transition">
+                    🚪 Cerrar Sesión
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="min-h-screen py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- TABS para cambiar entre secciones -->
+            <div class="mb-8 flex gap-2 border-b border-gray-300">
+                <button onclick="cambiarTab('inventario')" class="tabBtn active px-6 py-3 font-semibold text-blue-600 border-b-2 border-blue-600">
+                    📦 Inventario
+                </button>
+                <button onclick="cambiarTab('movimientos')" class="tabBtn px-6 py-3 font-semibold text-gray-600 hover:text-blue-600">
+                    📊 Movimientos
+                </button>
+                <button id="tabEstadisticas" onclick="cambiarTab('estadisticas')" class="tabBtn px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 hidden">
+                    📈 Estadísticas
+                </button>
+                <button id="tabCategorias" onclick="cambiarTab('categorias')" class="tabBtn px-6 py-3 font-semibold text-gray-600 hover:text-blue-600 hidden">
+                    🏷️ Categorías
+                </button>
+            </div>
+
+            <!-- TAB 1: INVENTARIO -->
+            <div id="tabInventario" class="tabContent">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Formulario SOLO para ADMIN -->
+                    <div id="seccionFormulario" class="md:col-span-1 hidden">
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4">➕ Nuevo Producto</h2>
+                            
+                            <form id="formulario" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Producto</label>
+                                    <input type="text" id="nombre" placeholder="Ej: Laptop Dell" 
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+                                    <textarea id="descripcion" placeholder="Ej: Laptop 15 pulgadas, 8GB RAM"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" required></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad Inicial</label>
+                                    <input type="number" id="cantidad" placeholder="0" min="0"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Precio Unitario ($)</label>
+                                    <input type="number" id="precio" placeholder="0.00" min="0" step="0.01"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+                                    <select id="categoria" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                        <option value="">Selecciona una categoría</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">🖼️ Imagen del Producto</label>
+                                    <input type="file" id="imagen" accept="image/*"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <p class="text-xs text-gray-500 mt-1">La imagen se guardará automáticamente con el producto</p>
+                                    <div id="previewImagen" class="mt-2 hidden">
+                                        <img id="previewImg" src="" alt="Preview" class="w-full h-40 object-cover rounded">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition">
+                                    ➕ Agregar Producto
+                                </button>
+
+                                <button type="button" id="btnLimpiar" class="w-full bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg transition hidden">
+                                    🔄 Cancelar Edición
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Movimientos para EMPLEADO -->
+                    <div id="seccionMovimientos" class="md:col-span-1 hidden">
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4">📥 Registrar Movimiento</h2>
+                            
+                            <form id="formularioMovimiento" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Producto</label>
+                                    <select id="productoSelection" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                        <option value="">Selecciona un producto</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Movimiento</label>
+                                    <select id="tipoMovimiento" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                        <option value="">Selecciona un tipo</option>
+                                        <option value="entrada">📥 Entrada (Compra)</option>
+                                        <option value="salida">📤 Salida (Venta)</option>
+                                        <option value="perdida">⚠️ Pérdida/Daño</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
+                                    <input type="number" id="cantidadMovimiento" placeholder="0" min="1"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Motivo / Observaciones</label>
+                                    <textarea id="motivoMovimiento" placeholder="Ej: Venta cliente X..."
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                                </div>
+
+                                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition">
+                                    ✅ Registrar Movimiento
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Productos -->
+                    <div id="seccionProductos" class="md:col-span-2">
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-2xl font-bold text-gray-800">Productos</h2>
+                                <span id="totalProductos" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">Total: 0</span>
+                            </div>
+
+                            <div class="mb-4 space-y-2">
+                                <input type="text" id="buscar" placeholder="🔍 Buscar producto..." 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                
+                                <select id="filtroCategoria" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">✨ Todas las categorías</option>
+                                </select>
+                            </div>
+
+                            <div id="contenedor-productos" class="space-y-3 max-h-96 overflow-y-auto">
+                                <div class="text-center py-8 text-gray-500">
+                                    📭 No hay productos aún.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MOVIMIENTOS -->
+            <div id="tabMovimientos" class="tabContent hidden">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 Historial de Movimientos</h2>
+                    
+                    <div class="mb-4 grid md:grid-cols-3 gap-4">
+                        <input type="text" id="filtroProductoMovimiento" placeholder="Filtrar por producto..."
+                            class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        
+                        <select id="filtroTipoMovimiento" class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Todos los tipos</option>
+                            <option value="entrada">📥 Entrada</option>
+                            <option value="salida">📤 Salida</option>
+                            <option value="perdida">⚠️ Pérdida</option>
+                        </select>
+
+                        <button onclick="exportarMovimientos()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition">
+                            📥 Exportar CSV
+                        </button>
+                    </div>
+
+                    <div id="contenedor-movimientos" class="space-y-2 max-h-96 overflow-y-auto">
+                        <div class="text-center py-8 text-gray-500">
+                            📭 No hay movimientos
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: ESTADÍSTICAS (SOLO ADMIN) -->
+            <div id="tabEstadisticasContent" class="tabContent hidden">
+                <!-- Resumen General -->
+                <div class="grid md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Total Productos</h3>
+                        <p id="statTotalProductos" class="text-3xl font-bold text-gray-900">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Valor Inventario</h3>
+                        <p id="statValorTotal" class="text-3xl font-bold text-green-600">$0.00</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Stock Bajo</h3>
+                        <p id="statBajoStock" class="text-3xl font-bold text-red-600">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-sm font-medium text-gray-500">Total Movimientos</h3>
+                        <p id="statTotalMovimientos" class="text-3xl font-bold text-blue-600">0</p>
+                    </div>
+                </div>
+
+                <!-- Gráficos y detalles -->
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Productos con Bajo Stock -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">⚠️ Productos con Stock Bajo</h3>
+                        <div id="listaBajoStock" class="space-y-2">
+                            <div class="text-gray-500">Sin productos con stock bajo</div>
+                        </div>
+                    </div>
+
+                    <!-- Productos más movidos -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🔥 Productos más Movidos</h3>
+                        <div id="listaProductosMovidos" class="space-y-2">
+                            <div class="text-gray-500">Sin movimientos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: CATEGORÍAS (SOLO ADMIN) -->
+            <div id="tabCategoriasContent" class="tabContent hidden">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">🏷️ Nueva Categoría</h2>
+                        
+                        <form id="formularioCategoria" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre de Categoría</label>
+                                <input type="text" id="nombreCategoria" placeholder="Ej: Electrónica"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+                                <textarea id="descripcionCategoria" placeholder="Descripción de la categoría"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition">
+                                ➕ Agregar Categoría
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="md:col-span-2 bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Categorías Existentes</h2>
+                        <div id="listaCategorias" class="space-y-2">
+                            <div class="text-gray-500">Sin categorías</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen General Visible para Todos -->
+            <div class="grid md:grid-cols-3 gap-4 mt-8">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-sm font-medium text-gray-500">Total Unidades</h3>
+                    <p id="totalUnidades" class="text-3xl font-bold text-gray-900">0</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-sm font-medium text-gray-500">Valor Total Inventario</h3>
+                    <p id="valorTotal" class="text-3xl font-bold text-green-600">$0.00</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-sm font-medium text-gray-500">
+                        <button id="btnLimpiarStorage" class="text-blue-600 hover:text-blue-800 font-semibold">
+                            🗑️ Limpiar Datos
+                        </button>
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-2">(Solo Admin)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../JS/inventario.js"></script>
+</body>
+</html>
+

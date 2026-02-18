@@ -1,0 +1,42 @@
+/* ========================================
+   ESTILOS PERSONALIZADOS (Si necesitas override)
+   ======================================== */
+
+/* Las clases están en Tailwind directamente en el HTML
+   Este archivo CSS es opcional para estilos adicionales */
+
+/* Animación de entrada para notificaciones */
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Barra de scroll personalizada */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Efecto hover en tarjetas */
+.card-product:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}

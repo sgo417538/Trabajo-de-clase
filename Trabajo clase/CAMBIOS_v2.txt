@@ -1,0 +1,345 @@
+════════════════════════════════════════════════════════════════════════════════
+📦 SISTEMA DE INVENTARIO v2.0 - CAMBIOS PRINCIPALES
+════════════════════════════════════════════════════════════════════════════════
+
+Comparación: v1.0 (CRUD Básico) → v2.0 (Roles + Movimientos)
+
+════════════════════════════════════════════════════════════════════════════════
+📂 ESTRUCTURA DE ARCHIVOS
+════════════════════════════════════════════════════════════════════════════════
+
+Trabajo clase/
+│
+├── HTML/
+│   ├── inventario.html          ✨ [ACTUALIZADO] Ahora con tabs por rol
+│   └── login.html               ✨ [NUEVO] Página de autenticación
+│
+├── JS/
+│   └── inventario.js            ✨ [COMPLETAMENTE REESCRITO] Nuevo sistema
+│
+├── CSS/
+│   └── estilos.css              (sin cambios)
+│
+├── README.md                    ✨ [ACTUALIZADO] Documentación v2.0
+├── INSTRUCCIONES.txt            ✨ [NUEVO] Guía rápida
+└── ARQUITECTURA_TECNICA.txt     ✨ [NUEVO] Detalles técnicos
+
+
+════════════════════════════════════════════════════════════════════════════════
+🔄 CAMBIOS PRINCIPALES
+════════════════════════════════════════════════════════════════════════════════
+
+┌─ v1.0 (ANTES)
+│
+├─ 1 único gestor global
+├─ CRUD simple de productos
+├─ Sin control de acceso
+├─ Solo 5 categorías fijas
+├─ No había historial de movimientos
+├─ Estadísticas básicas
+├─ Todos veían las mismas opciones
+└─ No había auditoría de acciones
+
+└─ v2.0 (AHORA)
+   ├─ 2 roles con permisos diferentes
+   ├─ CRUD completo + sistema de movimientos
+   ├─ Autenticación con usuario/contraseña
+   ├─ Categorías dinámicas (crear/eliminar)
+   ├─ Historial completo trazable
+   ├─ Estadísticas avanzadas por rol
+   ├─ Interfaces específicas por rol
+   └─ Auditoría: usuario, fecha, hora, acción
+
+
+════════════════════════════════════════════════════════════════════════════════
+✨ NUEVAS CARACTERÍSTICAS
+════════════════════════════════════════════════════════════════════════════════
+
+A. SISTEMA DE AUTENTICACIÓN
+   ✓ Página de login con cuentas de prueba
+   ✓ Admin y Empleado roles predefinidos
+   ✓ Sesión persistente en localStorage
+   ✓ Botones "Demo" para acceso rápido
+   ✓ Cerrar sesión / cambiar usuario
+
+B. NUEVAS CLASES Y ESTRUCTURAS
+   ✓ Clase Movimiento (para registro de operaciones)
+   ✓ Clase Categoria (dinámica)
+   ✓ Métodos de registrarMovimiento() en GestorInventario
+
+C. SISTEMA DE ROLES
+   ✓ Control de acceso basado en roles
+   ✓ Interfaz adaptativa según rol
+   ✓ Restricciones en funciones
+   ✓ Logs con usuario que realizó acción
+
+D. HISTORIAL DE MOVIMIENTOS
+   ✓ Todas las entradas y salidas registradas
+   ✓ Trazabilidad completa
+   ✓ Filtrable por producto y tipo
+   ✓ Exportable a CSV
+
+E. ESTADÍSTICAS AVANZADAS (Admin)
+   ✓ Productos con bajo stock
+   ✓ Productos más movidos (top 5)
+   ✓ Valor total del inventario
+   ✓ Total de movimientos registrados
+
+F. GESTIÓN DE CATEGORÍAS (Admin)
+   ✓ Crear categorías nuevas
+   ✓ Eliminar categorías
+   ✓ Usar en productos
+
+
+════════════════════════════════════════════════════════════════════════════════
+🎯 FUNCIONALIDADES POR ROL
+════════════════════════════════════════════════════════════════════════════════
+
+ADMINISTRADOR
+│
+├─ 📦 INVENTARIO
+│  ├─ Crear productos ✓
+│  ├─ Editar productos ✓
+│  ├─ Eliminar productos ✓
+│  └─ Buscar/filtrar ✓
+│
+├─ 📥 MOVIMIENTOS
+│  ├─ Ver historial completo ✓
+│  ├─ Descargar en CSV ✓
+│  ├─ Filtrar por tipo ✓
+│  └─ Auditar acciones ✓
+│
+├─ 🏷️ CATEGORÍAS
+│  ├─ Crear categorías ✓
+│  └─ Eliminar categorías ✓
+│
+├─ 📈 ESTADÍSTICAS
+│  ├─ Total de productos ✓
+│  ├─ Valor total inventario ✓
+│  ├─ Stock bajo ✓
+│  └─ Productos más movidos ✓
+│
+└─ 🗑️ DATOS
+   └─ Limpiar todo ✓
+
+
+EMPLEADO
+│
+├─ 📦 INVENTARIO
+│  ├─ Ver productos ✓
+│  ├─ Salida rápida ✓
+│  └─ Ver detalles ✓
+│
+├─ 📋 MOVIMIENTOS
+│  ├─ Entradas (Compras) ✓
+│  ├─ Salidas (Ventas) ✓
+│  ├─ Pérdidas (Daño) ✓
+│  ├─ Ver historial ✓
+│  └─ Filtrar ✓
+│
+└─ ❌ NO PUEDE
+   ├─ Eliminar productos
+   ├─ Editar productos
+   ├─ Ver estadísticas
+   ├─ Crear categorías
+   └─ Limpiar datos
+
+
+════════════════════════════════════════════════════════════════════════════════
+📊 NUEVAS ESTRUCTURAS DE DATOS
+════════════════════════════════════════════════════════════════════════════════
+
+localStorage ANTES (v1.0):
+{
+  "inventario": [productos]
+}
+
+localStorage AHORA (v2.0):
+{
+  "inventario": [productos],        ← Igual pero con stock dinámico
+  "movimientos": [movimientos],      ← NUEVO: Historial completo
+  "categorias": [categorías],        ← NUEVO: Dinámico
+  "usuarioActual": {usuario},        ← NUEVO: Sesión
+  "usuarios": [usuarios]             ← NUEVO: Cuentas
+}
+
+
+════════════════════════════════════════════════════════════════════════════════
+🔄 FLUJOS DE NEGOCIO NUEVOS
+════════════════════════════════════════════════════════════════════════════════
+
+ANTES v1.0: Producto → Stock manual
+
+  Admin digita cantidad en formulario
+  ↓
+  Sistema guarda cantidad como está
+  ↓
+  Si hay error, que edite manualmente
+
+AHORA v2.0: Movimientos rastreables
+
+  Admin crea producto con stock inicial
+  ↓
+  Sistema registra Movimiento "entrada" automático
+  ↓
+  Empleado registra venta
+  ↓
+  Sistema:
+    • Valida stock suficiente
+    • Crea Movimiento "salida"
+    • Actualiza cantidad
+    • Registra usuario + fecha + motivo
+    • Visualiza en historial
+  ↓
+  Admin ve en estadísticas:
+    • Cuántas ventas hubo
+    • Quién vendió qué
+    • Cuándo
+    • Por qué
+
+
+════════════════════════════════════════════════════════════════════════════════
+📈 COMPARACIÓN DE CAPACIDADES
+════════════════════════════════════════════════════════════════════════════════
+
+Característica                    v1.0      v2.0
+─────────────────────────────────────────────────────
+Crear productos                    ✓         ✓
+Editar productos                   ✓         ✓
+Eliminar productos                 ✓         ✓✨ (Solo Admin)
+Búsqueda y filtros                 ✓         ✓
+Categorías                         ✓✗        ✓✨ (Dinámicas)
+Historia de cambios                ✗         ✓✨ (Completa)
+Registro de entradas/salidas        ✗         ✓✨
+Trazabilidad de usuario            ✗         ✓✨
+Control de acceso                  ✗         ✓✨
+Múltiples roles                    ✗         ✓✨
+Estadísticas avanzadas             ✓         ✓✨ (Mejoradas)
+Exportar datos                      ✗         ✓✨ (CSV)
+Panel de administración             ✗         ✓✨
+Auditoría                          ✗         ✓✨
+
+
+════════════════════════════════════════════════════════════════════════════════
+💡 EJEMPLOS DE NUEVAS CAPACIDADES
+════════════════════════════════════════════════════════════════════════════════
+
+ANTES: ¿Cuál fue la última cantidad en stock?
+  → Tenías que revisar el producto actual, no había historial
+
+AHORA: ¿Cuál fue la última cantidad en stock?
+  → Ve historial de todas las salidas y entradas
+  → Quién las registró, cuándo, por qué
+  → Puedes reproducir los cambios día a día
+
+─────────────────────────────────────────────────────
+
+ANTES: ¿El empleado puede vender más de lo que hay?
+  → No había validación real, era manual
+
+AHORA: ¿El empleado puede vender más de lo que hay?
+  → Sistema rechaza automáticamente con error
+  → Valida stock antes de permitir la salida
+
+─────────────────────────────────────────────────────
+
+ANTES: ¿Puedo ver qué vendieron cada día?
+  → No había información de eso
+
+AHORA: ¿Puedo ver qué vendieron cada día?
+  → Descarga CSV con todos los movimientos
+  → Filtra por fecha, empleado, tipo
+  → Cálculo de totales vendidos
+
+
+════════════════════════════════════════════════════════════════════════════════
+🚀 CÓMO PROBAR LAS NUEVAS CARACTERÍSTICAS
+════════════════════════════════════════════════════════════════════════════════
+
+1. AUTENTICACIÓN
+   □ Abre login.html
+   □ Intenta con usuario inválido → Debe mostrar error
+   □ Intenta con admin/1234 → Acceso a Admin
+   □ Intenta con empleado/1234 → Acceso a Empleado
+
+2. MOVIMIENTOS (como Empleado)
+   □ Registra entrada (compra)
+   □ Mira que stock aumentó
+   □ Registra salida (venta)
+   □ Mira que stock disminuyó
+   □ Ve en tab "Movimientos" el historial con usuario y fecha
+
+3. ESTADÍSTICAS (como Admin)
+   □ Ve tab "Estadísticas"
+   □ Mira productos con bajo stock
+   □ Mira productos más vendidos
+   □ Compara con historial de movimientos
+
+4. CATEGORÍAS (como Admin)
+   □ Crea nueva categoría
+   □ Asigna a un producto
+   □ Mira lista de categorías
+   □ Elimina una categoría
+
+5. EXPORTAR (como Admin)
+   □ Va a tab "Movimientos"
+   □ Haz click en "Exportar CSV"
+   □ Se descarga archivo
+   □ Abre en Excel y verifica datos
+
+
+════════════════════════════════════════════════════════════════════════════════
+🔧 CAMBIOS EN EL CÓDIGO
+════════════════════════════════════════════════════════════════════════════════
+
+ANTES (inventario.js v1.0):
+- 1 única clase GestorInventario con métodos CRUD básicos
+- ~300 líneas
+- Sin conceptos de roles
+- No había historial
+
+AHORA (inventario.js v2.0):
+- 4 clases (Producto, Movimiento, Categoria, GestorInventario)
+- ~800 líneas
+- Métodos de acceso basados en rol
+- Historial + auditoría
+- Estadísticas avanzadas
+- Sistema de notificaciones mejorado
+
+NUEVO (login.html):
+- Formulario de autenticación
+- Cuentas demo
+- Gestión de sesiones
+
+
+════════════════════════════════════════════════════════════════════════════════
+📝 PRÓXIMOS PASOS SUGERIDOS
+════════════════════════════════════════════════════════════════════════════════
+
+1. Prueba todas las funcionalidades con ambos roles
+2. Lee INSTRUCCIONES.txt para guía rápida
+3. Lee ARQUITECTURA_TECNICA.txt para entender el código
+4. Personaliza cuentas de usuario (en login.html js)
+5. Agrega más usuarios/empleados si lo necesitas
+6. Considera migrar a backend cuando crezcas
+7. Implementa encriptación si tienes datos sensibles
+
+
+════════════════════════════════════════════════════════════════════════════════
+✅ RESUMEN
+════════════════════════════════════════════════════════════════════════════════
+
+v2.0 es una versión COMPLETAMENTE NUEVA que:
+
+✓ Mantiene toda funcionalidad v1.0
+✓ Agrega sistema de roles y permisos
+✓ Agrega historial de movimientos con auditoría
+✓ Agrega estadísticas avanzadas
+✓ Agrega exportación de datos
+✓ Mantiene interfaz sencilla y usable
+✓ Sigue siendo 100% JavaScript vanilla + localStorage
+
+Resultado: Un sistema profesional de inventario
+           con control de acceso y auditoría completa.
+
+════════════════════════════════════════════════════════════════════════════════
