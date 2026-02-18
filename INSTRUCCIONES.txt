@@ -1,0 +1,158 @@
+═══════════════════════════════════════════════════════════════════════════
+📦 SISTEMA DE INVENTARIO - GUÍA RÁPIDA DE INICIO
+═══════════════════════════════════════════════════════════════════════════
+
+🚀 PASO 1: ABRIR LA APLICACIÓN
+────────────────────────────────
+Abre el archivo: HTML/login.html en tu navegador
+
+⚡ CONSEJO: Si quieres un servidor local, ejecuta en terminal:
+   - python -m http.server 8000
+   - Luego: http://localhost:8000/HTML/login.html
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔐 PASO 2: INICIAR SESIÓN
+────────────────────────────────
+
+Opciones:
+
+1️⃣ USUARIO ADMINISTRADOR
+   Usuario: admin
+   Contraseña: 1234
+   → Puedes crear, editar, eliminar productos y ver estadísticas
+
+2️⃣ USUARIO EMPLEADO
+   Usuario: empleado
+   Contraseña: 1234
+   → Puedes registrar entradas y salidas de productos
+
+O haz click en los botones "Demo" para acceso inmediato
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 PASO 3: USA LA APLICACIÓN SEGÚN TU ROL
+────────────────────────────────────────────
+
+👨‍💼 SI ERES ADMINISTRADOR:
+   
+   📦 Pestaña "Inventario":
+      • Completa el formulario con datos del producto
+      • Haz click en "Agregar Producto"
+      • Busca y filtra productos
+      • Edita o elimina productos
+   
+   🏷️ Pestaña "Categorías":
+      • Crea nuevas categorías de productos
+      • Elimina categorías que no uses
+   
+   📊 Pestaña "Movimientos":
+      • Ve el historial completo de entradas y salidas
+      • Descarga los movimientos en CSV
+   
+   📈 Pestaña "Estadísticas":
+      • Productos con bajo stock
+      • Productos más vendidos
+      • Valor total del inventario
+
+
+👷 SI ERES EMPLEADO:
+
+   📥 Registrar Compra (Entrada):
+      1. Ve a "Inventario" → "Registrar Movimiento"
+      2. Selecciona el producto
+      3. Elige "Entrada (Compra)"
+      4. Escribe la cantidad
+      5. Agrega motivo (ej: "Compra proveedor X")
+      6. Haz click en "Registrar Movimiento"
+   
+   📤 Registrar Venta (Salida):
+      1. Ve a "Inventario" → "Registrar Movimiento"
+      2. Selecciona el producto
+      3. Elige "Salida (Venta)"
+      4. Verifica que haya stock
+      5. Escribe cantidad y motivo
+      6. Registra
+   
+   ⚠️ Registrar Pérdida:
+      1. Mismo proceso pero elige "Pérdida/Daño"
+      2. Para productos dañados o extraviados
+   
+   🚀 Salida Rápida (Atajo):
+      • Haz click en botón "📤 Salida Rápida" en un producto
+      • Escribe cantidad y listo
+   
+   📊 Ver Movimientos:
+      • Ve a "Movimientos"
+      • Filtra por producto o tipo
+      • Ve el historial com
+
+pleto
+
+═══════════════════════════════════════════════════════════════════════════
+
+💾 DATOS Y ALMACENAMIENTO
+────────────────────────────────
+
+✅ Todos tus datos se guardan automáticamente en el navegador
+✅ Los datos persisten aunque cierres la ventana
+✅ Cada acción registra quién la hizo y cuándo
+
+Para ver los datos guardados:
+1. Abre DevTools (F12)
+2. Ve a "Application" → "Local Storage"
+3. Verás las claves: inventario, movimientos, categorias
+
+═══════════════════════════════════════════════════════════════════════════
+
+❓ PREGUNTAS FRECUENTES
+────────────────────────────────
+
+P: ¿Cómo cambio de usuario?
+R: Haz click en "🚪 Cerrar Sesión" en la esquina superior derecha
+
+P: ¿Qué pasa si elimino un producto?
+R: Se elimina completamente, pero el historial de movimientos se mantiene
+
+P: ¿Puedo editar un movimiento registrado?
+R: No, los movimientos son inmutables para auditoria
+
+P: ¿Se pierden los datos si limpio el cache?
+R: Sí, guarda tu inventario exportando en CSV (Admin)
+
+P: ¿Cuántos productos puedo tener?
+R: Hasta 5-10MB de datos (típicamente miles de productos)
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎓 EJEMPLO PRÁCTICO
+────────────────────────────────
+
+1. Inicia como ADMIN
+2. Crea categoría "Electrónica"
+3. Agrega productos:
+   - iPhone 15: 10 unidades, $999
+   - AirPods: 20 unidades, $199
+4. Inicia como EMPLEADO
+5. Registra venta de 2 iPhones (motivo: "Cliente García")
+6. Registra compra de 5 AirPods (motivo: "Reorden stock")
+7. Ve en "Movimientos" el historial completo
+
+═══════════════════════════════════════════════════════════════════════════
+
+📞 SOPORTE
+────────────────────────────────
+
+Si tienes problemas:
+1. Abre la consola (F12)
+2. Revisa si hay mensajes de error
+3. Limpia el cache del navegador
+4. Recarga la página
+
+═══════════════════════════════════════════════════════════════════════════
+
+¡Listo para empezar! 🚀
+
+Siguiente: Abre HTML/login.html en tu navegador.
+
+═══════════════════════════════════════════════════════════════════════════
